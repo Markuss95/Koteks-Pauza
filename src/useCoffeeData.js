@@ -6,7 +6,7 @@ import { api } from './api.js'
 // (instantly), then reconcile with the server — so it feels snappy even when
 // the backend is a network hop away. Errors are surfaced via `error`.
 export function useCoffeeData() {
-  const [state, setState] = useState({ users: [], optOuts: {}, history: [], events: [] })
+  const [state, setState] = useState({ users: [], participation: {}, history: [], events: [] })
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
 
@@ -104,18 +104,20 @@ export function useCoffeeData() {
 // ---- Optimistic state transforms (mirror the server's logic) --------------
 
 function applyParticipation(s, date, userId, participating) {
-  const set = new Set(s.optOuts[date] || [])
-  if (participating) set.delete(userId)
-  else set.add(userId)
-  const optOuts = { ...s.optOuts }
-  if (set.size) optOuts[date] = [...set]
-  else delete optOuts[date]
-  return { ...s, optOuts }
+  const user = s.users.find((u) => u.id === userId)
+  const day = { ...(s.participation[date] || {}) }
+  // Mirror the server: an explicit choice that matches the user's default is
+  // stored as "no override" rather than as a redundant entry.
+  if (user && user.defaultParticipating === !!participating) delete day[userId]
+  else day[userId] = !!participating
+  const participation = { ...s.participation }
+  if (Object.keys(day).length) participation[date] = day
+  else delete participation[date]
+  return { ...s, participation }
 }
 
 function applyPayment(s, date, payerId) {
-  const out = new Set(s.optOuts[date] || [])
-  const participantIds = s.users.filter((u) => !out.has(u.id)).map((u) => u.id)
+  const participantIds = participantsFor(s, date).map((u) => u.id)
   if (!participantIds.includes(payerId)) return s
   const n = participantIds.length
   const inSet = new Set(participantIds)
@@ -141,9 +143,15 @@ function applyUndo(s, date) {
 
 // ---- Pure selectors (shared with the UI) ----------------------------------
 
+// Someone is in on a given day if that day has an explicit choice for them;
+// otherwise their per-user default decides (everyone is in by default except
+// the occasional drop-in, whom an admin can flip in the "Ljudi" card).
+export function isParticipating(state, dateKey, user) {
+  return state.participation?.[dateKey]?.[user.id] ?? user.defaultParticipating !== false
+}
+
 export function participantsFor(state, dateKey) {
-  const out = new Set(state.optOuts[dateKey] || [])
-  return state.users.filter((u) => !out.has(u.id))
+  return state.users.filter((u) => isParticipating(state, dateKey, u))
 }
 
 // Highest score pays. Ties go to whoever paid least recently — and anyone who

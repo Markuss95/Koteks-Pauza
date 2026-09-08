@@ -22,11 +22,17 @@ export async function init() {
       password_hash TEXT NOT NULL,
       display_name  TEXT NOT NULL,
       role          TEXT NOT NULL DEFAULT 'regular',
-      score         INTEGER NOT NULL DEFAULT 0
+      score         INTEGER NOT NULL DEFAULT 0,
+      -- Whether this person counts as coming on a day nobody has touched.
+      -- 1 for everyone except the few who only join occasionally.
+      default_participating INTEGER NOT NULL DEFAULT 1
     );
-    CREATE TABLE IF NOT EXISTS opt_outs (
-      date    TEXT NOT NULL,
-      user_id TEXT NOT NULL,
+    -- Only days where someone DIFFERS from their default get a row here, so the
+    -- table stays sparse and "reset to default" is just a DELETE.
+    CREATE TABLE IF NOT EXISTS participation (
+      date          TEXT NOT NULL,
+      user_id       TEXT NOT NULL,
+      participating INTEGER NOT NULL,
       PRIMARY KEY (date, user_id)
     );
     CREATE TABLE IF NOT EXISTS payments (
@@ -45,6 +51,8 @@ export async function init() {
     );
   `)
 
+  await migrate()
+
   const { rows } = await client.execute('SELECT COUNT(*) AS c FROM users')
   if (Number(rows[0].c) === 0) {
     await client.execute({
@@ -53,6 +61,36 @@ export async function init() {
       args: [rid(), 'admin', hashPassword('admin'), 'Admin'],
     })
     console.log('Empty database — created recovery admin (admin/admin). Change this!')
+  }
+}
+
+// Brings databases created before per-user defaults existed up to the schema
+// above. Both steps are idempotent, so this runs safely on every boot.
+async function migrate() {
+  const cols = await all('PRAGMA table_info(users)')
+  if (!cols.some((c) => c.name === 'default_participating')) {
+    await client.execute(
+      'ALTER TABLE users ADD COLUMN default_participating INTEGER NOT NULL DEFAULT 1',
+    )
+    // Ljubo only shows up now and then, so he starts unchecked and opts in on
+    // the days he does come. Everyone else keeps the old always-in behaviour.
+    await client.execute({
+      sql: 'UPDATE users SET default_participating = 0 WHERE username = ?',
+      args: ['ljurcevic'],
+    })
+  }
+
+  // The old opt_outs table held only absences; every row means "not coming".
+  const legacy = await one("SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'opt_outs'")
+  if (legacy) {
+    await client.batch(
+      [
+        `INSERT OR IGNORE INTO participation (date, user_id, participating)
+         SELECT date, user_id, 0 FROM opt_outs`,
+        'DROP TABLE opt_outs',
+      ],
+      'write',
+    )
   }
 }
 
@@ -74,6 +112,7 @@ const toPublicUser = (r) =>
     displayName: r.display_name,
     role: r.role,
     score: Number(r.score),
+    defaultParticipating: Number(r.default_participating) !== 0,
   }
 
 export function getUserByUsername(username) {
@@ -88,26 +127,40 @@ export async function listUsers() {
   return (await all('SELECT * FROM users ORDER BY display_name COLLATE NOCASE')).map(toPublicUser)
 }
 
-export async function createUser({ username, password, displayName, role }) {
+export async function createUser({ username, password, displayName, role, defaultParticipating }) {
   const id = rid()
   await client.execute({
-    sql: `INSERT INTO users (id, username, password_hash, display_name, role, score)
-          VALUES (?, ?, ?, ?, ?, 0)`,
-    args: [id, username, hashPassword(password), displayName, role === 'admin' ? 'admin' : 'regular'],
+    sql: `INSERT INTO users (id, username, password_hash, display_name, role, score, default_participating)
+          VALUES (?, ?, ?, ?, ?, 0, ?)`,
+    args: [
+      id,
+      username,
+      hashPassword(password),
+      displayName,
+      role === 'admin' ? 'admin' : 'regular',
+      defaultParticipating === false ? 0 : 1,
+    ],
   })
   return toPublicUser(await getUserById(id))
 }
 
-export async function updateUser(id, { displayName, role, password, score }) {
+export async function updateUser(id, { displayName, role, password, score, defaultParticipating }) {
   const existing = await getUserById(id)
   if (!existing) return null
   await client.execute({
-    sql: 'UPDATE users SET display_name = ?, role = ?, password_hash = ?, score = ? WHERE id = ?',
+    sql: `UPDATE users
+          SET display_name = ?, role = ?, password_hash = ?, score = ?, default_participating = ?
+          WHERE id = ?`,
     args: [
       displayName ?? existing.display_name,
       role ? (role === 'admin' ? 'admin' : 'regular') : existing.role,
       password ? hashPassword(password) : existing.password_hash,
       score ?? existing.score,
+      defaultParticipating === undefined
+        ? existing.default_participating
+        : defaultParticipating
+          ? 1
+          : 0,
       id,
     ],
   })
@@ -117,7 +170,7 @@ export async function updateUser(id, { displayName, role, password, score }) {
 export async function deleteUser(id) {
   await client.batch(
     [
-      { sql: 'DELETE FROM opt_outs WHERE user_id = ?', args: [id] },
+      { sql: 'DELETE FROM participation WHERE user_id = ?', args: [id] },
       { sql: 'DELETE FROM payments WHERE payer_id = ?', args: [id] },
       { sql: 'DELETE FROM users WHERE id = ?', args: [id] },
     ],
@@ -131,25 +184,33 @@ export async function countAdmins() {
   return Number(r.c)
 }
 
-// ---- Opt-outs / participation ---------------------------------------------
+// ---- Participation ---------------------------------------------------------
+// Whether someone is in on a given day = their per-user default, unless that
+// day has an explicit override. The client gets both halves and combines them
+// the same way (see isParticipating in useCoffeeData.js).
 
-export async function getOptOuts() {
-  const rows = await all('SELECT date, user_id FROM opt_outs')
+export async function getParticipation() {
+  const rows = await all('SELECT date, user_id, participating FROM participation')
   const map = {}
-  for (const r of rows) (map[r.date] ||= []).push(r.user_id)
+  for (const r of rows) (map[r.date] ||= {})[r.user_id] = Number(r.participating) !== 0
   return map
 }
 
 export async function setParticipation(date, userId, participating) {
-  if (participating) {
+  const user = await getUserById(userId)
+  const byDefault = !user || Number(user.default_participating) !== 0
+  // Matching the default needs no row — drop the override instead of storing a
+  // redundant one, so the table only ever holds real exceptions.
+  if (byDefault === !!participating) {
     await client.execute({
-      sql: 'DELETE FROM opt_outs WHERE date = ? AND user_id = ?',
+      sql: 'DELETE FROM participation WHERE date = ? AND user_id = ?',
       args: [date, userId],
     })
   } else {
     await client.execute({
-      sql: 'INSERT OR IGNORE INTO opt_outs (date, user_id) VALUES (?, ?)',
-      args: [date, userId],
+      sql: `INSERT INTO participation (date, user_id, participating) VALUES (?, ?, ?)
+            ON CONFLICT (date, user_id) DO UPDATE SET participating = excluded.participating`,
+      args: [date, userId, participating ? 1 : 0],
     })
   }
 }
@@ -173,10 +234,14 @@ export async function getPayment(date) {
 }
 
 async function participantIdsFor(date) {
-  const optedOut = new Set(
-    (await all('SELECT user_id FROM opt_outs WHERE date = ?', [date])).map((r) => r.user_id),
+  const overrides = new Map(
+    (await all('SELECT user_id, participating FROM participation WHERE date = ?', [date])).map(
+      (r) => [r.user_id, Number(r.participating) !== 0],
+    ),
   )
-  return (await all('SELECT id FROM users')).map((r) => r.id).filter((id) => !optedOut.has(id))
+  return (await all('SELECT id, default_participating FROM users'))
+    .filter((r) => overrides.get(r.id) ?? Number(r.default_participating) !== 0)
+    .map((r) => r.id)
 }
 
 // Records a payment. Throws { status, message } on conflict/validation errors.
@@ -223,10 +288,11 @@ export async function undoPayment(date) {
   return true
 }
 
-// Clears coffee data (scores, opt-outs, history) but keeps the accounts.
+// Clears coffee data (scores, participation, history) but keeps the accounts —
+// including each person's default, which is a setting rather than coffee data.
 export async function resetData() {
   await client.batch(
-    ['DELETE FROM payments', 'DELETE FROM opt_outs', 'UPDATE users SET score = 0'],
+    ['DELETE FROM payments', 'DELETE FROM participation', 'UPDATE users SET score = 0'],
     'write',
   )
 }

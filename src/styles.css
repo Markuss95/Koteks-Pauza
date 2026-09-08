@@ -718,6 +718,27 @@ body {
   color: #0e1116;
 }
 
+/* Per-user "checked by default?" switch in the members list. */
+.default-toggle {
+  border: 1px solid var(--line);
+  background: transparent;
+  cursor: pointer;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.default-toggle--in {
+  color: var(--green);
+  border-color: rgba(123, 191, 106, 0.45);
+}
+.default-toggle--out {
+  color: var(--muted);
+}
+
 /* ---- Banner -------------------------------------------------------------- */
 .banner {
   display: flex;

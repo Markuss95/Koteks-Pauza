@@ -7,6 +7,7 @@ import Login from './Login.jsx'
 import {
   useCoffeeData,
   participantsFor,
+  isParticipating,
   payerAmong,
   isRecorded,
   attendanceStats,
@@ -138,8 +139,6 @@ function TodayCard({ data, dateKey }) {
     ? state.users.find((u) => u.id === recordedEntry.payerId)
     : null
 
-  const optOut = new Set(state.optOuts[dateKey] || [])
-
   return (
     <section className="card">
       <div className="card__head">
@@ -210,7 +209,7 @@ function TodayCard({ data, dateKey }) {
         </div>
         <ul className="chip-list">
           {state.users.map((u) => {
-            const inToday = !optOut.has(u.id)
+            const inToday = isParticipating(state, dateKey, u)
             const isPayer = !recorded && payer && payer.id === u.id
             return (
               <li key={u.id}>
@@ -593,6 +592,17 @@ function MembersCard({ data, currentUserId }) {
                   title="Klik za promjenu uloge"
                 >
                   {u.role === 'admin' ? 'administrator' : 'korisnik'}
+                </button>
+                <button
+                  className={`default-toggle default-toggle--${
+                    u.defaultParticipating === false ? 'out' : 'in'
+                  }`}
+                  onClick={() =>
+                    data.updateUser(u.id, { defaultParticipating: u.defaultParticipating === false })
+                  }
+                  title="Dolazi li prema zadanom (dok nitko ne promijeni za taj dan)"
+                >
+                  {u.defaultParticipating === false ? 'zadano ne dolazi' : 'zadano dolazi'}
                 </button>
                 {editingScoreId === u.id ? (
                   <form className="add-row score-edit" onSubmit={commitScore}>

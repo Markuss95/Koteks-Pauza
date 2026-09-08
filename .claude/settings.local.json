@@ -32,7 +32,9 @@
       "Bash(echo \"started pid $!\")",
       "Read(//tmp/**)",
       "Bash(curl -s -m 5 -w \"\\\\nhttp_code=%{http_code}\\\\n\" http://localhost:3999/api/health)",
-      "Bash(curl -s -m 5 -w \"\\\\nhttp_code=%{http_code}\\\\n\" -X POST -H \"Content-Type: application/json\" -d '{\"username\":\"x\",\"password\":\"y\"}' http://localhost:3999/api/auth/login)"
+      "Bash(curl -s -m 5 -w \"\\\\nhttp_code=%{http_code}\\\\n\" -X POST -H \"Content-Type: application/json\" -d '{\"username\":\"x\",\"password\":\"y\"}' http://localhost:3999/api/auth/login)",
+      "Bash(curl -s -m 30 -w \"\\\\nhttp_code=%{http_code} ttfb=%{time_starttransfer}s\\\\n\" https://koteks-pauza.onrender.com/api/health)",
+      "Bash(curl -s -m 30 -w \"\\\\nhttp_code=%{http_code} ttfb=%{time_starttransfer}s\\\\n\" -X POST -H \"Content-Type: application/json\" -d '{\"username\":\"x\",\"password\":\"y\"}' https://koteks-pauza.onrender.com/api/auth/login)"
     ]
   }
 }

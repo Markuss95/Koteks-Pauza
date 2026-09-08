@@ -9,7 +9,7 @@ import {
   updateUser,
   deleteUser,
   countAdmins,
-  getOptOuts,
+  getParticipation,
   setParticipation,
   getHistory,
   getPayment,
@@ -38,6 +38,7 @@ const publicUser = (u) =>
     displayName: u.display_name,
     role: u.role,
     score: Number(u.score),
+    defaultParticipating: Number(u.default_participating) !== 0,
   }
 
 // Wrap async route handlers so rejected promises reach the error middleware.
@@ -106,13 +107,13 @@ app.get(
   '/api/state',
   requireAuth,
   ah(async (req, res) => {
-    const [users, optOuts, history, events] = await Promise.all([
+    const [users, participation, history, events] = await Promise.all([
       listUsers(),
-      getOptOuts(),
+      getParticipation(),
       getHistory(),
       getEvents(),
     ])
-    res.json({ users, optOuts, history, events })
+    res.json({ users, participation, history, events })
   }),
 )
 
@@ -184,13 +185,14 @@ app.post(
     const displayName = String(req.body?.displayName || '').trim()
     const password = String(req.body?.password || '')
     const role = req.body?.role === 'admin' ? 'admin' : 'regular'
+    const defaultParticipating = req.body?.defaultParticipating !== false
     if (!username || !displayName || !password) {
       return res.status(400).json({ error: 'Ime, korisničko ime i lozinka su obavezni.' })
     }
     if (await getUserByUsername(username)) {
       return res.status(409).json({ error: 'Korisničko ime je već zauzeto.' })
     }
-    const user = await createUser({ username, password, displayName, role })
+    const user = await createUser({ username, password, displayName, role, defaultParticipating })
     await logEvent({
       type: 'user-create',
       actorName: req.user.display_name,
@@ -219,11 +221,15 @@ app.patch(
         return res.status(400).json({ error: 'Bodovi moraju biti cijeli broj.' })
       }
     }
+    // Whether this person is checked on a day nobody has touched yet.
+    const defaultParticipating =
+      req.body?.defaultParticipating === undefined ? undefined : !!req.body.defaultParticipating
     const updated = await updateUser(req.params.id, {
       displayName: req.body?.displayName,
       role: req.body?.role,
       password: req.body?.password || undefined,
       score,
+      defaultParticipating,
     })
     const changes = []
     if (req.body?.displayName && req.body.displayName !== target.display_name) {
@@ -233,6 +239,9 @@ app.patch(
       changes.push(`uloga: ${roleLabel(updated.role)}`)
     }
     if (req.body?.password) changes.push('promijenjena lozinka')
+    if (defaultParticipating !== undefined && defaultParticipating !== (Number(target.default_participating) !== 0)) {
+      changes.push(defaultParticipating ? 'prema zadanom dolazi' : 'prema zadanom ne dolazi')
+    }
     if (changes.length) {
       await logEvent({
         type: 'user-update',

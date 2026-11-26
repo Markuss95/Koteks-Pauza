@@ -22,6 +22,26 @@ import {
   COFFEE_START_MIN,
 } from './time.js'
 
+// Dinamo Zagreb mark shown next to Dino's name — he asked for it.
+function DinamoCrest({ title = 'Dinamo Zagreb' }) {
+  return (
+    <span className="crest" role="img" aria-label={title} title={title}>
+      ⓓ
+    </span>
+  )
+}
+
+// Renders a person's name, with the Dinamo crest tacked on for Dino.
+function PersonName({ name }) {
+  const isDino = typeof name === 'string' && name.trim().toLowerCase().startsWith('dino')
+  return (
+    <>
+      {name}
+      {isDino && <DinamoCrest />}
+    </>
+  )
+}
+
 const ACTIVITY_ICONS = {
   payment: '💸',
   undo: '↩️',
@@ -150,7 +170,7 @@ function TodayCard({ data, dateKey }) {
         <div className="verdict verdict--done">
           <div>
             <span className="verdict__label">Platio</span>
-            <span className="verdict__name">{recordedPayer?.displayName ?? 'netko'}</span>
+            <span className="verdict__name"><PersonName name={recordedPayer?.displayName ?? 'netko'} /></span>
           </div>
           <button className="btn btn--ghost" onClick={() => data.undoPayment(dateKey)}>
             Poništi
@@ -161,7 +181,7 @@ function TodayCard({ data, dateKey }) {
           <div className="verdict">
             <div>
               <span className="verdict__label">Na redu je,</span>
-              <span className="verdict__name">{payer.displayName}</span>
+              <span className="verdict__name"><PersonName name={payer.displayName} /></span>
             </div>
             <button className="btn" onClick={() => data.recordPayment(dateKey, payer.id)}>
               {payer.displayName} je platio →
@@ -221,7 +241,7 @@ function TodayCard({ data, dateKey }) {
                   onClick={() => data.setParticipation(dateKey, u.id, !inToday)}
                   title={inToday ? 'Kliknite da označite da ne dolazi' : 'Kliknite da označite da dolazi'}
                 >
-                  <span className="chip__name">{u.displayName}</span>
+                  <span className="chip__name"><PersonName name={u.displayName} /></span>
                   <span className="chip__mark">{inToday ? '✓' : '—'}</span>
                 </button>
               </li>
@@ -256,7 +276,7 @@ function Scoreboard({ users }) {
         {ranked.map((u, i) => (
           <li key={u.id} className="board__row">
             <span className="board__rank">{i + 1}</span>
-            <span className="board__name">{u.displayName}</span>
+            <span className="board__name"><PersonName name={u.displayName} /></span>
             <span className="board__bar">
               <span
                 className="board__fill"
@@ -306,7 +326,7 @@ function AttendanceCard({ data }) {
                   aria-expanded={open}
                   title="Klik za prikaz kretanja kroz vrijeme"
                 >
-                  <span className="board__name">{s.displayName}</span>
+                  <span className="board__name"><PersonName name={s.displayName} /></span>
                   <span className="board__bar">
                     <span className="board__fill" style={{ width: `${s.rate * 100}%` }} />
                   </span>
@@ -582,7 +602,7 @@ function MembersCard({ data, currentUserId }) {
             ) : (
               <>
                 <span className="people__name">
-                  {u.displayName} <span className="muted">@{u.username}</span>
+                  <PersonName name={u.displayName} /> <span className="muted">@{u.username}</span>
                 </span>
                 <button
                   className={`role-toggle role--${u.role}`}
@@ -665,7 +685,7 @@ function HistoryCard({ data }) {
           <li key={h.date} className="history__row">
             <span className="history__date">{prettyDate(h.date)}</span>
             <span className="history__pay">
-              💸 <strong>{nameOf(h.payerId)}</strong> platio za {h.participantIds.length}
+              💸 <strong><PersonName name={nameOf(h.payerId)} /></strong> platio za {h.participantIds.length}
             </span>
           </li>
         ))}

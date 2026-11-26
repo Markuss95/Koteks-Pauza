@@ -786,3 +786,11 @@ body {
     flex-wrap: wrap;
   }
 }
+
+/* Dinamo Zagreb mark shown next to Dino's name. */
+.crest {
+  margin-left: 0.3em;
+  color: #2a6ad4;
+  font-size: 1.05em;
+  line-height: 1;
+}

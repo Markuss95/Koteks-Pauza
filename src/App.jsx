@@ -4,6 +4,7 @@ import { hr } from 'date-fns/locale'
 import 'react-datepicker/dist/react-datepicker.css'
 import { useAuth } from './auth.jsx'
 import Login from './Login.jsx'
+import dinamoLogo from './assets/dinamo.png'
 import {
   useCoffeeData,
   participantsFor,
@@ -22,23 +23,53 @@ import {
   COFFEE_START_MIN,
 } from './time.js'
 
-// Dinamo Zagreb mark shown next to Dino's name — he asked for it.
-function DinamoCrest({ title = 'Dinamo Zagreb' }) {
+// Clicking Dino's name anywhere flashes the Dinamo Zagreb crest across the
+// screen for a moment — he asked for it. The click still reaches whatever
+// control the name sits in, so chips and rows keep working.
+const DINO_POP_EVENT = 'dino-pop'
+const DINO_POP_MS = 500
+
+function popDino() {
+  window.dispatchEvent(new CustomEvent(DINO_POP_EVENT))
+}
+
+function DinoPop() {
+  // `run` is bumped on every click so a fresh click restarts the animation
+  // instead of riding out the one already playing.
+  const [run, setRun] = useState(0)
+  const [visible, setVisible] = useState(false)
+
+  useEffect(() => {
+    const onPop = () => {
+      setRun((n) => n + 1)
+      setVisible(true)
+    }
+    window.addEventListener(DINO_POP_EVENT, onPop)
+    return () => window.removeEventListener(DINO_POP_EVENT, onPop)
+  }, [])
+
+  useEffect(() => {
+    if (!visible) return undefined
+    const t = setTimeout(() => setVisible(false), DINO_POP_MS)
+    return () => clearTimeout(t)
+  }, [visible, run])
+
+  if (!visible) return null
   return (
-    <span className="crest" role="img" aria-label={title} title={title}>
-      ⓓ
-    </span>
+    <div className="dino-pop" aria-hidden="true">
+      <img key={run} className="dino-pop__logo" src={dinamoLogo} alt="" />
+    </div>
   )
 }
 
-// Renders a person's name, with the Dinamo crest tacked on for Dino.
+// Renders a person's name. Dino's is a tap target for the crest pop.
 function PersonName({ name }) {
   const isDino = typeof name === 'string' && name.trim().toLowerCase().startsWith('dino')
+  if (!isDino) return <>{name}</>
   return (
-    <>
+    <span className="dino-name" onClick={popDino}>
       {name}
-      {isDino && <DinamoCrest />}
-    </>
+    </span>
   )
 }
 
@@ -117,6 +148,8 @@ function Main() {
         )}
         <span className="muted">Podaci se dijele s cijelom ekipom.</span>
       </footer>
+
+      <DinoPop />
     </div>
   )
 }

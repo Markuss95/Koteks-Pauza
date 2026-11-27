@@ -787,10 +787,68 @@ body {
   }
 }
 
-/* Dinamo Zagreb mark shown next to Dino's name. */
-.crest {
-  margin-left: 0.3em;
-  color: #2a6ad4;
-  font-size: 1.05em;
-  line-height: 1;
+/* ---- Dino easter egg ----------------------------------------------------- */
+/* Dino's name is clickable; the crest flashes over the whole screen. */
+.dino-name {
+  cursor: pointer;
+}
+
+.dino-pop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* Purely decorative: never swallow clicks meant for the app underneath. */
+  pointer-events: none;
+}
+
+.dino-pop__logo {
+  width: min(45vmin, 320px);
+  height: auto;
+  /* The crest PNG is transparent where the shield is white, so sit it on a
+     white disc or the dark page shows through the checkerboard. */
+  background: #fff;
+  border-radius: 50%;
+  filter: drop-shadow(0 12px 32px rgba(0, 0, 0, 0.55));
+  animation: dino-pop 0.5s ease-out forwards;
+}
+
+@keyframes dino-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.4) rotate(-12deg);
+  }
+  18% {
+    opacity: 1;
+    transform: scale(1.12) rotate(4deg);
+  }
+  30% {
+    transform: scale(1) rotate(0deg);
+  }
+  75% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.1) rotate(0deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dino-pop__logo {
+    animation: dino-fade 0.5s ease-out forwards;
+  }
+  @keyframes dino-fade {
+    0%,
+    100% {
+      opacity: 0;
+    }
+    10%,
+    80% {
+      opacity: 1;
+    }
+  }
 }

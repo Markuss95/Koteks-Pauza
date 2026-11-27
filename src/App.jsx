@@ -7,6 +7,7 @@ import Login from './Login.jsx'
 import dinamoLogo from './assets/dinamo.png'
 import osijekLogo from './assets/osijek.png'
 import orangeImg from './assets/orange.png'
+import markoImg from './assets/marko.webp'
 import {
   useCoffeeData,
   participantsFor,
@@ -29,7 +30,7 @@ import {
 // they asked for it. The click still reaches whatever control the name sits
 // in, so chips and rows keep working.
 const CREST_POP_EVENT = 'crest-pop'
-const CREST_POP_MS = 300
+const CREST_POP_MS = 200
 
 // Matched against the start of the lower-cased display name, so "Branko M."
 // and "Barić" both land. `disc` is for artwork that is transparent
@@ -38,6 +39,7 @@ const CRESTS = [
   { prefixes: ['dino'], src: dinamoLogo, disc: true },
   { prefixes: ['barić', 'baric', 'branko', 'vlatko'], src: osijekLogo },
   { prefixes: ['tuta'], src: orangeImg },
+  { prefixes: ['marko'], src: markoImg },
 ]
 
 function crestFor(name) {

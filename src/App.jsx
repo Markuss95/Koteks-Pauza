@@ -8,6 +8,7 @@ import dinamoLogo from './assets/dinamo.png'
 import osijekLogo from './assets/osijek.png'
 import orangeImg from './assets/orange.png'
 import markoImg from './assets/marko.webp'
+import ivanImg from './assets/ivan.webp'
 import {
   useCoffeeData,
   participantsFor,
@@ -40,6 +41,7 @@ const CRESTS = [
   { prefixes: ['barić', 'baric', 'branko', 'vlatko'], src: osijekLogo },
   { prefixes: ['tuta'], src: orangeImg },
   { prefixes: ['marko'], src: markoImg },
+  { prefixes: ['ivan'], src: ivanImg },
 ]
 
 function crestFor(name) {

@@ -5,6 +5,7 @@ import 'react-datepicker/dist/react-datepicker.css'
 import { useAuth } from './auth.jsx'
 import Login from './Login.jsx'
 import dinamoLogo from './assets/dinamo.png'
+import osijekLogo from './assets/osijek.png'
 import {
   useCoffeeData,
   participantsFor,
@@ -23,54 +24,67 @@ import {
   COFFEE_START_MIN,
 } from './time.js'
 
-// Clicking Dino's name anywhere flashes the Dinamo Zagreb crest across the
-// screen for a moment — he asked for it. The click still reaches whatever
-// control the name sits in, so chips and rows keep working.
-const DINO_POP_EVENT = 'dino-pop'
-const DINO_POP_MS = 500
+// Clicking certain names flashes that person's club crest across the screen —
+// they asked for it. The click still reaches whatever control the name sits
+// in, so chips and rows keep working.
+const CREST_POP_EVENT = 'crest-pop'
+const CREST_POP_MS = 300
 
-function popDino() {
-  window.dispatchEvent(new CustomEvent(DINO_POP_EVENT))
+// Matched against the start of the lower-cased display name, so "Branko M."
+// and "Barić" both land. `disc` is for crests whose artwork is transparent
+// where it should read white — they need a white circle behind them.
+const CRESTS = [
+  { prefixes: ['dino'], src: dinamoLogo, disc: true },
+  { prefixes: ['barić', 'baric', 'branko', 'vlatko'], src: osijekLogo },
+]
+
+function crestFor(name) {
+  if (typeof name !== 'string') return null
+  const n = name.trim().toLowerCase()
+  return CRESTS.find((c) => c.prefixes.some((p) => n.startsWith(p))) ?? null
 }
 
-function DinoPop() {
+function popCrest(name) {
+  const crest = crestFor(name)
+  if (crest) window.dispatchEvent(new CustomEvent(CREST_POP_EVENT, { detail: crest }))
+}
+
+function CrestPop() {
   // `run` is bumped on every click so a fresh click restarts the animation
   // instead of riding out the one already playing.
-  const [run, setRun] = useState(0)
-  const [visible, setVisible] = useState(false)
+  const [shown, setShown] = useState(null)
 
   useEffect(() => {
-    const onPop = () => {
-      setRun((n) => n + 1)
-      setVisible(true)
-    }
-    window.addEventListener(DINO_POP_EVENT, onPop)
-    return () => window.removeEventListener(DINO_POP_EVENT, onPop)
+    let run = 0
+    const onPop = (e) => setShown({ crest: e.detail, run: ++run })
+    window.addEventListener(CREST_POP_EVENT, onPop)
+    return () => window.removeEventListener(CREST_POP_EVENT, onPop)
   }, [])
 
   useEffect(() => {
-    if (!visible) return undefined
-    const t = setTimeout(() => setVisible(false), DINO_POP_MS)
+    if (!shown) return undefined
+    const t = setTimeout(() => setShown(null), CREST_POP_MS)
     return () => clearTimeout(t)
-  }, [visible, run])
+  }, [shown])
 
-  if (!visible) return null
+  if (!shown) return null
   return (
-    <div className="dino-pop" aria-hidden="true">
-      <img key={run} className="dino-pop__logo" src={dinamoLogo} alt="" />
+    <div className="crest-pop" aria-hidden="true">
+      <img
+        key={shown.run}
+        className={`crest-pop__logo ${shown.crest.disc ? 'crest-pop__logo--disc' : ''}`}
+        src={shown.crest.src}
+        alt=""
+      />
     </div>
   )
 }
 
-function isDino(name) {
-  return typeof name === 'string' && name.trim().toLowerCase().startsWith('dino')
-}
-
-// Renders a person's name. Dino's is a tap target for the crest pop.
+// Renders a person's name. Names with a crest are a tap target for the pop.
 function PersonName({ name }) {
-  if (!isDino(name)) return <>{name}</>
+  if (!crestFor(name)) return <>{name}</>
   return (
-    <span className="dino-name" onClick={popDino}>
+    <span className="crest-name" onClick={() => popCrest(name)}>
       {name}
     </span>
   )
@@ -152,7 +166,7 @@ function Main() {
         <span className="muted">Podaci se dijele s cijelom ekipom.</span>
       </footer>
 
-      <DinoPop />
+      <CrestPop />
     </div>
   )
 }
@@ -239,7 +253,7 @@ function TodayCard({ data, dateKey }) {
                       className="chip chip--in"
                       onClick={() => {
                         data.recordPayment(dateKey, u.id)
-                        if (isDino(u.displayName)) popDino()
+                        popCrest(u.displayName)
                         setChoosing(false)
                       }}
                     >
@@ -278,7 +292,7 @@ function TodayCard({ data, dateKey }) {
                   onClick={() => {
                     data.setParticipation(dateKey, u.id, !inToday)
                     // The whole chip pops, not just the name text inside it.
-                    if (isDino(u.displayName)) popDino()
+                    popCrest(u.displayName)
                   }}
                   title={inToday ? 'Kliknite da označite da ne dolazi' : 'Kliknite da označite da dolazi'}
                 >

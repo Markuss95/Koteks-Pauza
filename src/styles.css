@@ -787,13 +787,13 @@ body {
   }
 }
 
-/* ---- Dino easter egg ----------------------------------------------------- */
-/* Dino's name is clickable; the crest flashes over the whole screen. */
-.dino-name {
+/* ---- Crest easter egg ---------------------------------------------------- */
+/* Some names are clickable; their club crest flashes over the whole screen. */
+.crest-name {
   cursor: pointer;
 }
 
-.dino-pop {
+.crest-pop {
   position: fixed;
   inset: 0;
   z-index: 100;
@@ -804,18 +804,21 @@ body {
   pointer-events: none;
 }
 
-.dino-pop__logo {
+.crest-pop__logo {
   width: min(45vmin, 320px);
   height: auto;
-  /* The crest PNG is transparent where the shield is white, so sit it on a
-     white disc or the dark page shows through the checkerboard. */
-  background: #fff;
-  border-radius: 50%;
   filter: drop-shadow(0 12px 32px rgba(0, 0, 0, 0.55));
-  animation: dino-pop 0.5s ease-out forwards;
+  animation: crest-pop 0.3s ease-out forwards;
 }
 
-@keyframes dino-pop {
+/* The Dinamo PNG is transparent where the shield should read white, so it
+   needs a white disc behind it or the dark page shows through. */
+.crest-pop__logo--disc {
+  background: #fff;
+  border-radius: 50%;
+}
+
+@keyframes crest-pop {
   0% {
     opacity: 0;
     transform: scale(0.4) rotate(-12deg);
@@ -838,10 +841,10 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .dino-pop__logo {
-    animation: dino-fade 0.5s ease-out forwards;
+  .crest-pop__logo {
+    animation: crest-fade 0.3s ease-out forwards;
   }
-  @keyframes dino-fade {
+  @keyframes crest-fade {
     0%,
     100% {
       opacity: 0;

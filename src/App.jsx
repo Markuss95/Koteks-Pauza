@@ -6,6 +6,7 @@ import { useAuth } from './auth.jsx'
 import Login from './Login.jsx'
 import dinamoLogo from './assets/dinamo.png'
 import osijekLogo from './assets/osijek.png'
+import orangeImg from './assets/orange.png'
 import {
   useCoffeeData,
   participantsFor,
@@ -24,18 +25,19 @@ import {
   COFFEE_START_MIN,
 } from './time.js'
 
-// Clicking certain names flashes that person's club crest across the screen —
+// Clicking certain names flashes that person's picture across the screen —
 // they asked for it. The click still reaches whatever control the name sits
 // in, so chips and rows keep working.
 const CREST_POP_EVENT = 'crest-pop'
 const CREST_POP_MS = 300
 
 // Matched against the start of the lower-cased display name, so "Branko M."
-// and "Barić" both land. `disc` is for crests whose artwork is transparent
+// and "Barić" both land. `disc` is for artwork that is transparent
 // where it should read white — they need a white circle behind them.
 const CRESTS = [
   { prefixes: ['dino'], src: dinamoLogo, disc: true },
   { prefixes: ['barić', 'baric', 'branko', 'vlatko'], src: osijekLogo },
+  { prefixes: ['tuta'], src: orangeImg },
 ]
 
 function crestFor(name) {

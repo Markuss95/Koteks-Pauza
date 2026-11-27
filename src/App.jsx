@@ -62,10 +62,13 @@ function DinoPop() {
   )
 }
 
+function isDino(name) {
+  return typeof name === 'string' && name.trim().toLowerCase().startsWith('dino')
+}
+
 // Renders a person's name. Dino's is a tap target for the crest pop.
 function PersonName({ name }) {
-  const isDino = typeof name === 'string' && name.trim().toLowerCase().startsWith('dino')
-  if (!isDino) return <>{name}</>
+  if (!isDino(name)) return <>{name}</>
   return (
     <span className="dino-name" onClick={popDino}>
       {name}
@@ -236,6 +239,7 @@ function TodayCard({ data, dateKey }) {
                       className="chip chip--in"
                       onClick={() => {
                         data.recordPayment(dateKey, u.id)
+                        if (isDino(u.displayName)) popDino()
                         setChoosing(false)
                       }}
                     >
@@ -271,10 +275,14 @@ function TodayCard({ data, dateKey }) {
                     isPayer ? 'chip--payer' : ''
                   }`}
                   disabled={recorded}
-                  onClick={() => data.setParticipation(dateKey, u.id, !inToday)}
+                  onClick={() => {
+                    data.setParticipation(dateKey, u.id, !inToday)
+                    // The whole chip pops, not just the name text inside it.
+                    if (isDino(u.displayName)) popDino()
+                  }}
                   title={inToday ? 'Kliknite da označite da ne dolazi' : 'Kliknite da označite da dolazi'}
                 >
-                  <span className="chip__name"><PersonName name={u.displayName} /></span>
+                  <span className="chip__name">{u.displayName}</span>
                   <span className="chip__mark">{inToday ? '✓' : '—'}</span>
                 </button>
               </li>

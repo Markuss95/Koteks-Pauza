@@ -4,7 +4,7 @@ import { hr } from 'date-fns/locale'
 import 'react-datepicker/dist/react-datepicker.css'
 import { useAuth } from './auth.jsx'
 import Login from './Login.jsx'
-import dinamoLogo from './assets/dinamo.png'
+import hnsLogo from './assets/hns.png'
 import osijekLogo from './assets/osijek.png'
 import orangeImg from './assets/orange.png'
 import markoImg from './assets/marko.webp'
@@ -34,10 +34,9 @@ const CREST_POP_EVENT = 'crest-pop'
 const CREST_POP_MS = 270
 
 // Matched against the start of the lower-cased display name, so "Branko M."
-// and "Barić" both land. `disc` is for artwork that is transparent
-// where it should read white — they need a white circle behind them.
+// and "Barić" both land.
 const CRESTS = [
-  { prefixes: ['dino'], src: dinamoLogo, disc: true },
+  { prefixes: ['dino'], src: hnsLogo },
   { prefixes: ['barić', 'baric', 'branko', 'vlatko'], src: osijekLogo },
   { prefixes: ['tuta'], src: orangeImg },
   { prefixes: ['marko'], src: markoImg },
@@ -76,12 +75,7 @@ function CrestPop() {
   if (!shown) return null
   return (
     <div className="crest-pop" aria-hidden="true">
-      <img
-        key={shown.run}
-        className={`crest-pop__logo ${shown.crest.disc ? 'crest-pop__logo--disc' : ''}`}
-        src={shown.crest.src}
-        alt=""
-      />
+      <img key={shown.run} className="crest-pop__logo" src={shown.crest.src} alt="" />
     </div>
   )
 }

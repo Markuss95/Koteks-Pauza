@@ -811,13 +811,6 @@ body {
   animation: crest-pop 0.27s ease-out forwards;
 }
 
-/* The Dinamo PNG is transparent where the shield should read white, so it
-   needs a white disc behind it or the dark page shows through. */
-.crest-pop__logo--disc {
-  background: #fff;
-  border-radius: 50%;
-}
-
 @keyframes crest-pop {
   0% {
     opacity: 0;

@@ -31,7 +31,7 @@ import {
 // they asked for it. The click still reaches whatever control the name sits
 // in, so chips and rows keep working.
 const CREST_POP_EVENT = 'crest-pop'
-const CREST_POP_MS = 200
+const CREST_POP_MS = 270
 
 // Matched against the start of the lower-cased display name, so "Branko M."
 // and "Barić" both land. `disc` is for artwork that is transparent

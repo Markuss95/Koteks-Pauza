@@ -483,6 +483,15 @@ body {
   width: 70px;
   flex: 0 0 auto;
 }
+.pw-edit {
+  flex: 0 1 auto;
+  margin-bottom: 0;
+  align-items: center;
+}
+.pw-edit .input {
+  width: 150px;
+  flex: 0 0 auto;
+}
 
 /* ---- History ------------------------------------------------------------- */
 .history {
@@ -810,7 +819,6 @@ body {
     flex-wrap: wrap;
   }
 }
-
 /* ---- Crest easter egg ---------------------------------------------------- */
 /* Some names are clickable; their club crest flashes over the whole screen. */
 .crest-name {

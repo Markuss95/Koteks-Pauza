@@ -564,6 +564,8 @@ function MembersCard({ data, currentUserId }) {
   const [editName, setEditName] = useState('')
   const [editingScoreId, setEditingScoreId] = useState(null)
   const [scoreVal, setScoreVal] = useState('')
+  const [editingPwId, setEditingPwId] = useState(null)
+  const [pwVal, setPwVal] = useState('')
 
   const add = async (e) => {
     e.preventDefault()
@@ -580,6 +582,24 @@ function MembersCard({ data, currentUserId }) {
     e.preventDefault()
     const ok = await data.updateUser(editingId, { displayName: editName })
     if (ok) setEditingId(null)
+  }
+
+  const startEditPw = (u) => {
+    setEditingPwId(u.id)
+    setPwVal('')
+  }
+
+  // Unlike the name and score fields, this one never commits on blur — a
+  // password is too easy to set by accident, so it takes an explicit Spremi.
+  const commitPw = async (e) => {
+    e.preventDefault()
+    const next = pwVal.trim()
+    if (!next) return
+    const ok = await data.updateUser(editingPwId, { password: next })
+    if (ok) {
+      setEditingPwId(null)
+      setPwVal('')
+    }
   }
 
   const startEditScore = (u) => {
@@ -705,6 +725,32 @@ function MembersCard({ data, currentUserId }) {
                 <button className="link-btn" onClick={() => startEdit(u)}>
                   Preimenuj
                 </button>
+                {editingPwId === u.id ? (
+                  <form className="add-row pw-edit" onSubmit={commitPw}>
+                    <input
+                      className="input input--sm"
+                      type="password"
+                      autoFocus
+                      placeholder="nova lozinka"
+                      value={pwVal}
+                      onChange={(e) => setPwVal(e.target.value)}
+                    />
+                    <button className="btn btn--ghost" type="submit" disabled={!pwVal.trim()}>
+                      Spremi
+                    </button>
+                    <button className="link-btn" type="button" onClick={() => setEditingPwId(null)}>
+                      Odustani
+                    </button>
+                  </form>
+                ) : (
+                  <button
+                    className="link-btn"
+                    onClick={() => startEditPw(u)}
+                    title="Postavi novu lozinku za ovog korisnika"
+                  >
+                    Lozinka
+                  </button>
+                )}
                 {u.id !== currentUserId && (
                   <button
                     className="link-btn link-btn--danger"

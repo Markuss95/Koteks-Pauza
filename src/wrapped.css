@@ -1,0 +1,1106 @@
+/* ==========================================================================
+   Wrapped — yearly story per person (admin only for now)
+   ========================================================================== */
+
+/* ---- Entry card ---------------------------------------------------------- */
+.wrapped-entry {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid transparent;
+  background:
+    linear-gradient(var(--card), var(--card)) padding-box,
+    linear-gradient(120deg, #ff9a3c, #ff3d6e, #a46bff, #3ee0c5, #f7b733) border-box;
+}
+.wrapped-entry > * {
+  position: relative;
+}
+.wrapped-entry__glow {
+  position: absolute !important;
+  inset: -40% -20% auto auto;
+  width: 320px;
+  height: 320px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 61, 110, 0.28), rgba(164, 107, 255, 0.12) 45%, transparent 70%);
+  filter: blur(10px);
+  pointer-events: none;
+  animation: wrapped-drift 9s ease-in-out infinite alternate;
+}
+@keyframes wrapped-drift {
+  to {
+    transform: translate(-60px, 40px) scale(1.15);
+  }
+}
+.wrapped-entry .card__head h2 {
+  background: linear-gradient(90deg, #ffb36b, #ff5f8a 45%, #b48cff);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  font-weight: 800;
+}
+.wrapped-entry__lead {
+  margin: -4px 0 14px;
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+.wrapped-entry__years {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.wrapped-year {
+  padding: 5px 13px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.wrapped-year:hover {
+  color: var(--text);
+}
+.wrapped-year.is-on {
+  border-color: transparent;
+  background: linear-gradient(95deg, #ffb35c, #ff5f8a);
+  color: #2a0c05;
+}
+.wrapped-entry__grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
+  gap: 10px;
+}
+.wrapped-tile {
+  position: relative;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 14px 14px 12px;
+  border: none;
+  border-radius: 14px;
+  cursor: pointer;
+  text-align: left;
+  font: inherit;
+  color: #1d0f06;
+  overflow: hidden;
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease;
+}
+.wrapped-tile:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+}
+.wrapped-tile:active {
+  transform: translateY(0);
+}
+.wrapped-tile:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+}
+.wrapped-tile--0 {
+  background: linear-gradient(150deg, #f6b25c, #d9692b);
+}
+.wrapped-tile--1 {
+  background: linear-gradient(150deg, #ff6b7a, #b3123a);
+  color: #fff1f2;
+}
+.wrapped-tile--2 {
+  background: linear-gradient(150deg, #b48cff, #5b2bd1);
+  color: #f6f0ff;
+}
+.wrapped-tile--3 {
+  background: linear-gradient(150deg, #5ef0d6, #0e8f7e);
+}
+.wrapped-tile--4 {
+  background: linear-gradient(150deg, #ffe27a, #e9951c);
+}
+.wrapped-tile--5 {
+  background: linear-gradient(150deg, #c9f29b, #4f9f45);
+}
+.wrapped-tile__name {
+  margin-top: 6px;
+  font-size: 1.05rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+.wrapped-tile__meta {
+  font-size: 0.78rem;
+  font-weight: 600;
+  opacity: 0.8;
+}
+.wrapped-tile__play {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 0.7rem;
+  background: rgba(255, 255, 255, 0.28);
+  color: inherit;
+  transition: transform 0.2s ease;
+}
+.wrapped-tile:hover .wrapped-tile__play {
+  transform: scale(1.12);
+}
+
+/* ---- Avatar -------------------------------------------------------------- */
+.wr-avatar {
+  flex: 0 0 auto;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 50%;
+  font-weight: 800;
+  background: rgba(255, 255, 255, 0.28);
+  color: inherit;
+  overflow: hidden;
+}
+.wr-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  padding: 3px;
+}
+.wr-avatar--crest {
+  background: rgba(255, 255, 255, 0.85);
+}
+.wr-avatar--sm {
+  width: 32px;
+  height: 32px;
+  font-size: 0.75rem;
+}
+.wr-avatar--md {
+  width: 40px;
+  height: 40px;
+  font-size: 0.9rem;
+}
+.wr-avatar--lg {
+  width: 58px;
+  height: 58px;
+  font-size: 1.2rem;
+}
+
+/* ---- Overlay & stage ----------------------------------------------------- */
+.wr {
+  position: fixed;
+  inset: 0;
+  /* Below the crest pop (100) so names still flash over the story. */
+  z-index: 90;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(8, 5, 3, 0.84);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  animation: wr-fade 0.25s ease both;
+}
+.wr-frame {
+  position: relative;
+}
+.wr-stage {
+  position: relative;
+  width: min(430px, 100vw);
+  height: min(860px, calc(100vh - 40px));
+  height: min(860px, calc(100dvh - 40px));
+  border-radius: 28px;
+  overflow: hidden;
+  background: #0c0806;
+  box-shadow:
+    0 30px 90px rgba(0, 0, 0, 0.65),
+    0 0 0 1px rgba(255, 255, 255, 0.06);
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+  isolation: isolate;
+  outline: none;
+  cursor: pointer;
+  animation: wr-zoom 0.35s cubic-bezier(0.2, 0.9, 0.25, 1.1) both;
+}
+/* Film grain over every slide. */
+.wr-stage::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  opacity: 0.16;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+@media (max-width: 520px) {
+  .wr-stage {
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    border-radius: 0;
+  }
+}
+
+.wr-nav {
+  position: absolute;
+  top: 50%;
+  width: 46px;
+  height: 46px;
+  margin-top: -23px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+  font-size: 1.7rem;
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    background 0.15s ease,
+    opacity 0.15s ease;
+}
+.wr-nav:hover {
+  background: rgba(255, 255, 255, 0.18);
+}
+.wr-nav:disabled {
+  opacity: 0.25;
+  cursor: default;
+}
+.wr-nav--prev {
+  left: -66px;
+}
+.wr-nav--next {
+  right: -66px;
+}
+@media (max-width: 620px) {
+  .wr-nav {
+    display: none;
+  }
+}
+
+/* ---- Chrome: progress + header ------------------------------------------ */
+.wr-chrome {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 3;
+  padding: 12px 14px 26px;
+  /* Strong enough that white chrome reads on the light slides too. */
+  background: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.18) 70%, transparent);
+  color: #fff;
+  cursor: default;
+}
+.wr-progress {
+  display: flex;
+  gap: 4px;
+}
+.wr-progress__seg {
+  flex: 1;
+  height: 3px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.32);
+  overflow: hidden;
+}
+.wr-progress__fill {
+  display: block;
+  height: 100%;
+  background: #fff;
+  transform: scaleX(0);
+  transform-origin: left;
+}
+.wr-progress__fill.is-done {
+  transform: scaleX(1);
+}
+.wr-progress__fill.is-active {
+  animation-name: wr-fill;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+.wr-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+}
+.wr-head__who {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+  font-size: 0.9rem;
+}
+.wr-head__who span {
+  font-size: 0.72rem;
+  opacity: 0.8;
+  letter-spacing: 0.04em;
+}
+.wr-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(0, 0, 0, 0.22);
+  color: #fff;
+  font-size: 0.85rem;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+.wr-icon:hover {
+  background: rgba(0, 0, 0, 0.4);
+}
+
+/* ---- Slide frame --------------------------------------------------------- */
+.wr-slide {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  /* Tall content stays reachable from the top instead of spilling both ways. */
+  justify-content: safe center;
+  animation: wr-slide-in 0.5s ease both;
+}
+.wr-slide__body {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 86px 28px 40px;
+}
+.wr-slide--center .wr-slide__body {
+  align-items: center;
+  text-align: center;
+}
+.wr-slide p {
+  margin: 0;
+}
+
+/* Themes — one look per slide. */
+.wr-theme--intro {
+  background:
+    radial-gradient(circle at 18% 12%, rgba(255, 154, 60, 0.85), transparent 46%),
+    radial-gradient(circle at 88% 86%, rgba(214, 36, 110, 0.8), transparent 50%),
+    linear-gradient(160deg, #2b1408, #120804);
+  color: #fff5ea;
+  --bean: #ffb36b;
+}
+.wr-theme--caramel {
+  background: linear-gradient(165deg, #f8be6c 0%, #e07a2e 55%, #9c3f17 100%);
+  color: #2a1206;
+  --bean: #7a3412;
+}
+.wr-theme--cherry {
+  background:
+    radial-gradient(circle at 85% 10%, rgba(255, 170, 120, 0.55), transparent 40%),
+    linear-gradient(160deg, #ff5a5f 0%, #c3143c 50%, #5c0a24 100%);
+  color: #fff1f2;
+  --bean: #ffc2c8;
+}
+.wr-theme--pistachio {
+  background: linear-gradient(160deg, #d6f7a8 0%, #74c55e 48%, #1d5230 100%);
+  color: #0f2a14;
+  --bean: #1f5a33;
+}
+.wr-theme--latte {
+  background: linear-gradient(170deg, #fff6e8 0%, #f2d6b3 60%, #d6a472 100%);
+  color: #3b2210;
+  --bean: #b07a48;
+}
+.wr-theme--night {
+  background:
+    radial-gradient(circle at 75% 18%, rgba(110, 130, 255, 0.45), transparent 50%),
+    linear-gradient(170deg, #1d2758 0%, #0b0f2c 100%);
+  color: #e8ecff;
+  --bean: #8ea0ff;
+}
+.wr-theme--fire {
+  background:
+    radial-gradient(circle at 50% 112%, #ffd23f 0%, transparent 58%),
+    linear-gradient(180deg, #ff2e63 0%, #ff7a1a 100%);
+  color: #2b0608;
+  --bean: #ffe08a;
+}
+.wr-theme--violet {
+  background: linear-gradient(160deg, #b48cff 0%, #5b2bd1 50%, #200958 100%);
+  color: #f6f0ff;
+  --bean: #d8c2ff;
+}
+.wr-theme--teal {
+  background: linear-gradient(165deg, #5ef0d6 0%, #0e9f8c 48%, #063b37 100%);
+  color: #effffc;
+  --bean: #b6fff2;
+}
+.wr-theme--gold {
+  background:
+    radial-gradient(circle at 15% 90%, rgba(255, 255, 255, 0.35), transparent 40%),
+    linear-gradient(160deg, #ffe680 0%, #f7b733 50%, #c76d12 100%);
+  color: #2b1a03;
+  --bean: #8a4b06;
+}
+.wr-theme--ghost {
+  background: linear-gradient(170deg, #434956, #15171c);
+  color: #eef1f7;
+  --bean: #9aa3b5;
+}
+.wr-theme--espresso {
+  background:
+    radial-gradient(circle at 50% 0%, rgba(240, 169, 79, 0.35), transparent 55%),
+    linear-gradient(175deg, #2c1b10, #0d0704);
+  color: #f6ebdf;
+  --bean: #f0a94f;
+}
+/* Iridescent persona reveal: a slowly turning conic gradient under a tint. */
+.wr-theme--holo {
+  background: #1a0b2e;
+  color: #fff;
+  --bean: #fff;
+}
+.wr-theme--holo::before,
+.wr-theme--holo::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+}
+.wr-theme--holo::before {
+  inset: -60%;
+  background: conic-gradient(from 0deg, #ff9a3c, #ff3d6e, #a46bff, #3e8bff, #3ee0c5, #f7d23c, #ff9a3c);
+  animation: wr-spin 14s linear infinite;
+}
+.wr-theme--holo::after {
+  inset: 0;
+  background: radial-gradient(circle at 50% 45%, rgba(20, 8, 40, 0.2), rgba(20, 8, 40, 0.62));
+}
+
+/* ---- Type ---------------------------------------------------------------- */
+.wr-kicker {
+  display: inline-block;
+  font-size: 0.82rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  opacity: 0.85;
+}
+.wr-title {
+  margin: 0;
+  font-family: 'Segoe UI Black', 'Segoe UI', system-ui, sans-serif;
+  font-weight: 900;
+  font-size: clamp(52px, 16vw, 74px);
+  line-height: 0.9;
+  letter-spacing: -0.04em;
+}
+.wr-title__year {
+  display: block;
+  font-size: 1.55em;
+  background: linear-gradient(95deg, #ffd27a, #ff7a59 45%, #ff4f9a);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 6px 24px rgba(255, 90, 120, 0.35));
+}
+.wr-big {
+  font-family: 'Segoe UI Black', 'Segoe UI', system-ui, sans-serif;
+  font-weight: 900;
+  font-size: clamp(92px, 32vw, 150px);
+  line-height: 0.86;
+  letter-spacing: -0.055em;
+  font-variant-numeric: tabular-nums;
+}
+.wr-unit {
+  font-size: 1.7rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+}
+.wr-word {
+  font-family: 'Segoe UI Black', 'Segoe UI', system-ui, sans-serif;
+  font-size: clamp(40px, 12.5vw, 60px);
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: -0.03em;
+  line-height: 0.95;
+  word-break: break-word;
+}
+.wr-lead {
+  font-size: 1.12rem;
+  line-height: 1.4;
+  font-weight: 600;
+}
+.wr-quip {
+  display: inline-block;
+  align-self: flex-start;
+  padding: 8px 14px;
+  border-radius: 999px;
+  font-size: 1rem;
+  font-weight: 700;
+  background: color-mix(in srgb, currentColor 14%, transparent);
+}
+.wr-slide--center .wr-quip {
+  align-self: center;
+}
+.wr-foot {
+  font-size: 0.84rem;
+  font-weight: 600;
+  opacity: 0.72;
+}
+.wr-hint {
+  font-size: 0.85rem;
+  font-weight: 600;
+  opacity: 0.7;
+  animation: wr-nudge 1.6s ease-in-out 2.4s infinite;
+}
+.wr-persona {
+  margin: 0;
+  font-family: 'Segoe UI Black', 'Segoe UI', system-ui, sans-serif;
+  font-size: clamp(36px, 11vw, 50px);
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  text-shadow: 0 4px 24px rgba(0, 0, 0, 0.3);
+}
+.wr-emoji {
+  display: inline-block;
+  font-size: 96px;
+  line-height: 1;
+  filter: drop-shadow(0 10px 22px rgba(0, 0, 0, 0.3));
+}
+.wr-emoji--pop {
+  font-size: 120px;
+  animation: wr-pop 0.9s cubic-bezier(0.2, 1.6, 0.4, 1) 0.3s both;
+}
+.wr-emoji--float {
+  animation: wr-float 3s ease-in-out infinite;
+}
+.wr-emoji--flame {
+  font-size: 72px;
+  transform-origin: 50% 90%;
+  animation: wr-flicker 1.2s ease-in-out infinite;
+}
+
+/* ---- Entrance ------------------------------------------------------------ */
+.wr-in {
+  animation: wr-rise 0.75s cubic-bezier(0.2, 0.8, 0.2, 1) var(--d, 0ms) both;
+}
+
+/* ---- Pieces -------------------------------------------------------------- */
+.wr-cup-wrap {
+  margin: 6px 0;
+}
+.wr-cup {
+  width: 150px;
+  height: auto;
+  overflow: visible;
+}
+.wr-cup__body,
+.wr-cup__saucer {
+  fill: #fff5ea;
+}
+.wr-cup__saucer {
+  opacity: 0.55;
+}
+.wr-cup__crema {
+  fill: #b5642a;
+}
+.wr-cup__handle {
+  fill: none;
+  stroke: #fff5ea;
+  stroke-width: 8;
+  stroke-linecap: round;
+}
+.wr-cup__steam path {
+  fill: none;
+  stroke: #fff5ea;
+  stroke-width: 5;
+  stroke-linecap: round;
+  opacity: 0;
+  animation: wr-steam 2.6s ease-in-out infinite;
+}
+.wr-cup__steam path:nth-child(2) {
+  animation-delay: 0.6s;
+}
+.wr-cup__steam path:nth-child(3) {
+  animation-delay: 1.2s;
+}
+
+.wr-stat {
+  align-self: flex-start;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px 16px;
+  border-radius: 16px;
+  background: color-mix(in srgb, currentColor 12%, transparent);
+  border: 1px solid color-mix(in srgb, currentColor 22%, transparent);
+}
+.wr-stat__label {
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  opacity: 0.75;
+}
+.wr-stat__value {
+  font-size: 1.6rem;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+}
+.wr-stat__sub {
+  font-size: 0.85rem;
+  font-weight: 600;
+  opacity: 0.8;
+}
+
+.wr-versus {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 6px 0;
+}
+.wr-versus__side {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 14px;
+  border-radius: 18px;
+  background: color-mix(in srgb, currentColor 12%, transparent);
+}
+.wr-versus__label {
+  font-size: 0.78rem;
+  font-weight: 800;
+  opacity: 0.8;
+}
+.wr-versus__n {
+  font-family: 'Segoe UI Black', 'Segoe UI', system-ui, sans-serif;
+  font-size: 3.4rem;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+}
+.wr-versus__unit {
+  font-size: 0.85rem;
+  font-weight: 700;
+  opacity: 0.8;
+}
+.wr-versus__vs {
+  font-weight: 900;
+  font-style: italic;
+  opacity: 0.7;
+}
+.wr-balance {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+}
+.wr-balance__n {
+  font-family: 'Segoe UI Black', 'Segoe UI', system-ui, sans-serif;
+  font-size: 4.6rem;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.05em;
+}
+.wr-balance__label {
+  font-size: 1.1rem;
+  font-weight: 800;
+}
+
+.wr-bars {
+  display: grid;
+  grid-template-columns: repeat(var(--cols), 1fr);
+  gap: 8px;
+  height: 190px;
+  margin: 8px 0 4px;
+}
+.wr-bars__col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.wr-bars__n {
+  font-size: 0.8rem;
+  font-weight: 800;
+  opacity: 0.75;
+}
+.wr-bars__track {
+  flex: 1;
+  width: 100%;
+  display: flex;
+  align-items: flex-end;
+}
+.wr-bars__fill {
+  width: 100%;
+  border-radius: 10px 10px 4px 4px;
+  background: color-mix(in srgb, currentColor 28%, transparent);
+  transform-origin: bottom;
+  animation: wr-grow 0.9s cubic-bezier(0.2, 0.9, 0.3, 1.15) var(--d, 0ms) both;
+}
+.wr-bars__label {
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  opacity: 0.75;
+}
+.wr-bars__col.is-top .wr-bars__fill {
+  background: currentColor;
+}
+.wr-bars__col.is-top .wr-bars__n,
+.wr-bars__col.is-top .wr-bars__label {
+  opacity: 1;
+}
+
+.wr-bond {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  border-radius: 20px;
+  background: color-mix(in srgb, currentColor 12%, transparent);
+}
+.wr-bond__text {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.wr-bond__label {
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  opacity: 0.8;
+}
+.wr-bond__name {
+  font-size: 1.7rem;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wr-bond__count {
+  font-family: 'Segoe UI Black', 'Segoe UI', system-ui, sans-serif;
+  font-size: 2.4rem;
+  font-weight: 900;
+  letter-spacing: -0.04em;
+}
+
+.wr-rank-head {
+  display: flex;
+  align-items: flex-end;
+  gap: 14px;
+}
+.wr-big--rank {
+  font-size: clamp(84px, 26vw, 120px);
+}
+.wr-rank-head__sub {
+  display: block;
+  margin-top: 6px;
+  font-size: 1rem;
+  font-weight: 700;
+  opacity: 0.8;
+}
+.wr-rank {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.wr-rank__row {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 7.5em) 1fr 34px;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 10px;
+  border-radius: 12px;
+  font-size: 0.92rem;
+  font-weight: 700;
+}
+.wr-rank__row.is-me {
+  background: color-mix(in srgb, currentColor 18%, transparent);
+  outline: 2px solid color-mix(in srgb, currentColor 55%, transparent);
+}
+.wr-rank__pos {
+  opacity: 0.7;
+  font-variant-numeric: tabular-nums;
+}
+.wr-rank__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wr-rank__bar {
+  height: 8px;
+  border-radius: 8px;
+  background: color-mix(in srgb, currentColor 16%, transparent);
+  overflow: hidden;
+}
+.wr-rank__bar span {
+  display: block;
+  height: 100%;
+  border-radius: 8px;
+  background: currentColor;
+}
+.wr-rank__n {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.wr-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.wr-chip {
+  padding: 7px 13px;
+  border-radius: 999px;
+  font-size: 0.92rem;
+  font-weight: 800;
+  background: color-mix(in srgb, currentColor 14%, transparent);
+}
+
+/* ---- Outro poster -------------------------------------------------------- */
+.wr-poster {
+  width: 100%;
+  padding: 22px 20px 18px;
+  border-radius: 24px;
+  text-align: left;
+  color: #fff7ee;
+  background:
+    linear-gradient(#24160d, #1a0f08) padding-box,
+    linear-gradient(130deg, #ff9a3c, #ff3d6e, #a46bff, #3ee0c5) border-box;
+  border: 2px solid transparent;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+}
+.wr-poster__head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.wr-poster__eyebrow {
+  display: block;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  opacity: 0.65;
+}
+.wr-poster__name {
+  display: block;
+  font-family: 'Segoe UI Black', 'Segoe UI', system-ui, sans-serif;
+  font-size: 1.9rem;
+  font-weight: 900;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+}
+.wr-poster__persona {
+  display: inline-block;
+  margin: 14px 0 4px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-weight: 800;
+  background: linear-gradient(95deg, rgba(255, 154, 60, 0.25), rgba(164, 107, 255, 0.25));
+}
+.wr-poster__grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin: 12px 0 0;
+}
+.wr-poster__grid div {
+  padding: 10px 10px 8px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.06);
+}
+.wr-poster__grid dt {
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  opacity: 0.6;
+}
+.wr-poster__grid dd {
+  margin: 2px 0 0;
+  font-size: 1.5rem;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  color: #ffc47a;
+}
+.wr-poster__thanks {
+  margin: 14px 0 0 !important;
+  font-size: 0.92rem;
+  font-weight: 600;
+  opacity: 0.8;
+}
+.wr-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 6px;
+}
+.wr-btn {
+  padding: 11px 18px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+  transition:
+    transform 0.1s ease,
+    background 0.15s ease;
+}
+.wr-btn:hover {
+  background: rgba(255, 255, 255, 0.16);
+}
+.wr-btn:active {
+  transform: translateY(1px);
+}
+.wr-btn--primary {
+  border: none;
+  background: linear-gradient(95deg, #ffb35c, #ff5f8a);
+  color: #2a0c05;
+}
+.wr-btn--primary:hover {
+  background: linear-gradient(95deg, #ffc27a, #ff7aa0);
+}
+
+/* ---- Drifting beans ------------------------------------------------------ */
+.wr-beans {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  color: var(--bean, #fff);
+}
+.wr-bean {
+  position: absolute;
+  height: auto;
+  opacity: 0.2;
+  transform: rotate(var(--rot));
+  animation: wr-drift 12s ease-in-out infinite alternate;
+}
+.wr-bean ellipse {
+  fill: currentColor;
+}
+.wr-bean path {
+  fill: none;
+  stroke: rgba(0, 0, 0, 0.35);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+/* ---- Keyframes ----------------------------------------------------------- */
+@keyframes wr-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes wr-zoom {
+  from {
+    opacity: 0;
+    transform: scale(0.94) translateY(12px);
+  }
+}
+@keyframes wr-fill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+@keyframes wr-slide-in {
+  from {
+    opacity: 0;
+    transform: scale(1.04);
+  }
+}
+@keyframes wr-rise {
+  from {
+    opacity: 0;
+    transform: translateY(26px);
+    filter: blur(6px);
+  }
+}
+@keyframes wr-grow {
+  from {
+    transform: scaleY(0);
+  }
+}
+@keyframes wr-pop {
+  from {
+    transform: scale(0) rotate(-25deg);
+  }
+}
+@keyframes wr-float {
+  50% {
+    transform: translateY(-14px);
+  }
+}
+@keyframes wr-flicker {
+  0%,
+  100% {
+    transform: scale(1) rotate(-3deg);
+  }
+  50% {
+    transform: scale(1.08, 1.14) rotate(3deg);
+  }
+}
+@keyframes wr-steam {
+  0% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  40% {
+    opacity: 0.85;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-16px);
+  }
+}
+@keyframes wr-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes wr-nudge {
+  50% {
+    transform: translateX(6px);
+  }
+}
+@keyframes wr-drift {
+  from {
+    transform: rotate(var(--rot)) translate(0, 0);
+  }
+  to {
+    transform: rotate(calc(var(--rot) + 40deg)) translate(18px, -26px);
+  }
+}
+
+/* Motion off: everything shows in its final state. The progress fill keeps
+   running — it's what moves the story along, not decoration. */
+@media (prefers-reduced-motion: reduce) {
+  .wr *:not(.wr-progress__fill),
+  .wr *::before,
+  .wr *::after,
+  .wr,
+  .wrapped-entry__glow {
+    animation: none !important;
+    transition: none !important;
+  }
+}

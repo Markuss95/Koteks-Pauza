@@ -23,18 +23,23 @@ const litres = (l) => l.toLocaleString('hr-HR', { maximumFractionDigits: 1 })
 
 // ---- Entry card -------------------------------------------------------------
 
+// Wrapped is a December treat: from this day on (CET) the card is gone, even
+// for pages left open. Move the date forward to bring it back next year.
+const WRAPPED_HIDDEN_FROM = '2026-12-31'
+
 // The admin can play anyone's story; everyone else gets just their own. Ranks
 // and personas are still worked out across the whole crew either way.
 export function WrappedCard({ data, viewerId, isAdmin }) {
   const { state } = data
+  const today = cetNow().dateKey
   const years = useMemo(() => wrappedYears(state.history), [state.history])
-  const thisYear = Number(cetNow().dateKey.slice(0, 4))
+  const thisYear = Number(today.slice(0, 4))
   const [pickedYear, setPickedYear] = useState(null)
   const year = pickedYear ?? (years.includes(thisYear) ? thisYear : years[0])
   const review = useMemo(() => (year ? yearInReview(state, year) : null), [state, year])
   const [openId, setOpenId] = useState(null)
 
-  if (!review) return null
+  if (!review || today >= WRAPPED_HIDDEN_FROM) return null
 
   const people = isAdmin ? review.people : review.people.filter((p) => p.id === viewerId)
   if (people.length === 0) return null

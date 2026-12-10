@@ -506,6 +506,30 @@ body {
 .history__date {
   color: var(--muted);
 }
+.pager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.pager__info {
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+}
+.btn--sm {
+  padding: 6px 12px;
+  font-size: 0.85rem;
+}
+.btn--ghost:disabled,
+.btn--ghost:disabled:hover {
+  opacity: 0.4;
+  cursor: default;
+  background: transparent;
+  transform: none;
+}
 
 /* ---- Activity log -------------------------------------------------------- */
 .activity__controls {

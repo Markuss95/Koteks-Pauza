@@ -727,7 +727,14 @@ function MembersCard({ data, currentUserId }) {
 function HistoryCard({ data }) {
   const { history, users } = data.state
   const nameOf = (id) => users.find((u) => u.id === id)?.displayName ?? '—'
+  const [page, setPage] = useState(0)
   if (history.length === 0) return null
+
+  const pageCount = Math.ceil(history.length / HISTORY_PAGE_SIZE)
+  // Clamp in case history shrank (e.g. a day was un-recorded) while on the last page.
+  const current = Math.min(page, pageCount - 1)
+  const start = current * HISTORY_PAGE_SIZE
+  const rows = history.slice(start, start + HISTORY_PAGE_SIZE)
 
   return (
     <section className="card">
@@ -736,7 +743,7 @@ function HistoryCard({ data }) {
         <span className="muted">{history.length} dana s kavom</span>
       </div>
       <ul className="history">
-        {history.map((h) => (
+        {rows.map((h) => (
           <li key={h.date} className="history__row">
             <span className="history__date">{prettyDate(h.date)}</span>
             <span className="history__pay">
@@ -745,9 +752,34 @@ function HistoryCard({ data }) {
           </li>
         ))}
       </ul>
+      {pageCount > 1 && (
+        <div className="pager">
+          <button
+            type="button"
+            className="btn btn--ghost btn--sm"
+            onClick={() => setPage(current - 1)}
+            disabled={current === 0}
+          >
+            ‹ Novije
+          </button>
+          <span className="muted pager__info">
+            {current + 1} / {pageCount}
+          </span>
+          <button
+            type="button"
+            className="btn btn--ghost btn--sm"
+            onClick={() => setPage(current + 1)}
+            disabled={current === pageCount - 1}
+          >
+            Starije ›
+          </button>
+        </div>
+      )}
     </section>
   )
 }
+
+const HISTORY_PAGE_SIZE = 10
 
 registerLocale('hr', hr)
 

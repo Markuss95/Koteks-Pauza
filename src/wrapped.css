@@ -74,6 +74,44 @@
   grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
   gap: 10px;
 }
+/* A regular user's single tile spans the card as one wide banner. */
+.wrapped-entry__grid--solo {
+  grid-template-columns: 1fr;
+}
+.wrapped-entry__grid--solo .wrapped-tile {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  grid-template-areas:
+    'avatar name play'
+    'avatar meta play';
+  align-items: center;
+  column-gap: 14px;
+  row-gap: 2px;
+  padding: 18px 20px;
+}
+.wrapped-entry__grid--solo .wr-avatar {
+  grid-area: avatar;
+  width: 56px;
+  height: 56px;
+  font-size: 1.2rem;
+}
+.wrapped-entry__grid--solo .wrapped-tile__name {
+  grid-area: name;
+  align-self: end;
+  margin-top: 0;
+  font-size: 1.35rem;
+}
+.wrapped-entry__grid--solo .wrapped-tile__meta {
+  grid-area: meta;
+  align-self: start;
+}
+.wrapped-entry__grid--solo .wrapped-tile__play {
+  grid-area: play;
+  position: static;
+  width: 46px;
+  height: 46px;
+  font-size: 1rem;
+}
 .wrapped-tile {
   position: relative;
   width: 100%;

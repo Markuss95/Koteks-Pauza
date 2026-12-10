@@ -83,7 +83,7 @@ function Main() {
       <Scoreboard users={data.state.users} />
       <HistoryCard data={data} />
       <ActivityCard data={data} />
-      {isAdmin && <WrappedCard data={data} />}
+      <WrappedCard data={data} viewerId={user.id} isAdmin={isAdmin} />
       {isAdmin && <AttendanceCard data={data} />}
       {isAdmin && <MembersCard data={data} currentUserId={user.id} />}
 

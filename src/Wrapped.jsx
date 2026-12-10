@@ -21,9 +21,11 @@ const prefersReducedMotion = () =>
 const pct = (rate) => Math.round(rate * 100)
 const litres = (l) => l.toLocaleString('hr-HR', { maximumFractionDigits: 1 })
 
-// ---- Entry card (admin only, for now) --------------------------------------
+// ---- Entry card -------------------------------------------------------------
 
-export function WrappedCard({ data }) {
+// The admin can play anyone's story; everyone else gets just their own. Ranks
+// and personas are still worked out across the whole crew either way.
+export function WrappedCard({ data, viewerId, isAdmin }) {
   const { state } = data
   const years = useMemo(() => wrappedYears(state.history), [state.history])
   const thisYear = Number(cetNow().dateKey.slice(0, 4))
@@ -34,8 +36,9 @@ export function WrappedCard({ data }) {
 
   if (!review) return null
 
-  const people = review.people
-  const open = openId ? review.byId[openId] : null
+  const people = isAdmin ? review.people : review.people.filter((p) => p.id === viewerId)
+  if (people.length === 0) return null
+  const open = people.find((p) => p.id === openId) ?? null
   const nextOf = (id) => people[(people.findIndex((p) => p.id === id) + 1) % people.length]
 
   return (
@@ -43,10 +46,12 @@ export function WrappedCard({ data }) {
       <div className="wrapped-entry__glow" aria-hidden="true" />
       <div className="card__head">
         <h2>Wrapped {year} ✨</h2>
-        <span className="muted">samo za admina</span>
+        {isAdmin && <span className="muted">svi članovi</span>}
       </div>
       <p className="wrapped-entry__lead">
-        Godina na kavi za svakog člana ekipe. Odaberi osobu i pusti priču.
+        {isAdmin
+          ? 'Godina na kavi za svakog člana ekipe. Odaberi osobu i pusti priču.'
+          : 'Tvoja godina na kavi je spremna. Pusti priču!'}
       </p>
 
       {years.length > 1 && (
@@ -65,7 +70,7 @@ export function WrappedCard({ data }) {
         </div>
       )}
 
-      <ul className="wrapped-entry__grid">
+      <ul className={`wrapped-entry__grid ${isAdmin ? '' : 'wrapped-entry__grid--solo'}`}>
         {people.map((p, i) => (
           <li key={p.id}>
             <button
@@ -93,7 +98,7 @@ export function WrappedCard({ data }) {
             key={`${year}-${open.id}`}
             review={review}
             person={open}
-            next={people.length > 1 ? nextOf(open.id) : null}
+            next={isAdmin && people.length > 1 ? nextOf(open.id) : null}
             onNext={setOpenId}
             onClose={() => setOpenId(null)}
           />,

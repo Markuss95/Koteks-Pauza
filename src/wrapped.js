@@ -41,6 +41,12 @@ export function dayMonth(key) {
   return new Date(y, m - 1, d, 12).toLocaleDateString('hr-HR', { day: 'numeric', month: 'long' })
 }
 
+// "15.5." from a YYYY-MM-DD key.
+export function shortDate(key) {
+  const [, m, d] = key.split('-').map(Number)
+  return `${d}.${m}.`
+}
+
 // 0 = Monday … 6 = Sunday.
 function weekdayOf(key) {
   const [y, m, d] = key.split('-').map(Number)
@@ -88,6 +94,8 @@ export function yearInReview(state, year) {
 
   return {
     year,
+    // First recorded coffee of the year: counts run from here, not from 1.1.
+    firstDay: days[0]?.date ?? null,
     totalDays,
     totalCoffees,
     litres: totalCoffees * ESPRESSO_LITRES,

@@ -7,6 +7,7 @@ import {
   wrappedYears,
   plural,
   dayMonth,
+  shortDate,
   WEEKDAYS,
   WEEKDAYS_SHORT,
   MONTHS,
@@ -464,8 +465,9 @@ function AttendedSlide({ p, r }) {
       </In>
       <In d={1100}>
         <p className="wr-lead">
+          {/* No closing full stop: the date already ends in one. */}
           To je <strong>{pct(p.rate)}%</strong> od {r.totalDays}{' '}
-          {plural(r.totalDays, 'pauze', 'pauze', 'pauza')} ove godine.
+          {plural(r.totalDays, 'pauze', 'pauze', 'pauza')} od prve kave {shortDate(r.firstDay)}
         </p>
       </In>
       <In d={1600}>
@@ -473,7 +475,9 @@ function AttendedSlide({ p, r }) {
       </In>
       <In d={2200}>
         <p className="wr-foot">
-          ≈ {litres(p.litres)} L espressa · prva kava {dayMonth(p.first)}
+          ≈ {litres(p.litres)} L espressa
+          {/* Only worth a mention when it isn't the crew's first coffee too. */}
+          {p.first !== r.firstDay && ` · tvoja prva kava ${shortDate(p.first)}`}
         </p>
       </In>
     </>
@@ -790,7 +794,8 @@ function CrewSlide({ r }) {
       </In>
       <In d={1200} className="wr-chips">
         <span className="wr-chip">
-          {r.totalDays} {plural(r.totalDays, 'pauza', 'pauze', 'pauza')}
+          {r.totalDays} {plural(r.totalDays, 'pauza', 'pauze', 'pauza')} od prve kave{' '}
+          {shortDate(r.firstDay)}
         </span>
         <span className="wr-chip">≈ {litres(r.litres)} L espressa</span>
       </In>

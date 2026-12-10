@@ -45,7 +45,7 @@ export function WrappedCard({ data }) {
         <span className="muted">samo za admina</span>
       </div>
       <p className="wrapped-entry__lead">
-        Godina u kavi za svakog člana ekipe. Odaberi osobu i pusti priču.
+        Godina na kavi za svakog člana ekipe. Odaberi osobu i pusti priču.
       </p>
 
       {years.length > 1 && (
@@ -411,7 +411,7 @@ function IntroSlide({ p, year }) {
       </In>
       <In d={1000}>
         <p className="wr-lead">
-          <strong>{p.name}</strong>, ovo je tvoja godina u kavi.
+          <strong>{p.name}</strong>, ovo je tvoja godina na kavi.
         </p>
       </In>
       <In d={1700}>
